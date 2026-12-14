@@ -89,13 +89,13 @@
   .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .dow { text-align: center; font-size: 12px; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
   .day { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; border: 2px solid transparent; background: transparent;
-         font-family: inherit; font-size: 16px; line-height: 1; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+         font-family: inherit; font-size: 16px; line-height: 1; color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0 0 15px; }
   .day.break { background: var(--t-break); border: 2px dashed var(--break-line); }
   .day.e { background: var(--t-e); }
   .day.ep { background: var(--t-ep); }
   .day.today { border: 2px solid var(--ink); font-weight: 700; }
   .day.sel { box-shadow: 0 0 0 2px var(--accent) inset; }
-  .day.has-mark { padding-bottom: 15px; }
+  /* место под значки внизу оставлено в каждой ячейке (padding-bottom выше), чтобы числа в ряду стояли ровно */
   .day .marks { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); display: flex; align-items: center; gap: 3px; }
   .day .tick { width: 12px; height: 12px; border-radius: 50%; flex: none;
                background: var(--accent); color: #fff; font-size: 8px; line-height: 12px; text-align: center; font-weight: 700; }
@@ -580,9 +580,11 @@ var CYCLE = (function () {
   // «Месячные начались в этот день»: показать новый план и, если согласна, сдвинуть схему.
   function askPeriodStart(n) {
     var pl = CYCLE.planFrom(n);
-    var lines = pl.phases.map(function (ph) { return NAME[ph.key] + ': ' + range(ph.startN, ph.endN); });
-    lines.push('Следующие месячные ожидаются: ' + dm(pl.nextN));
-    ask('Месячные начались ' + dm(n) + '? Схема будет такой:', lines, 'Сдвинуть схему', 'Отмена', function () {
+    // Неразрывный пробел между числом и месяцем — дата не разрывается при переносе строки.
+    var nb = function (s) { return s.replace(/(\d) /g, '$1\u00a0'); };
+    var lines = pl.phases.map(function (ph) { return NAME[ph.key] + ': ' + nb(range(ph.startN, ph.endN)); });
+    lines.push('Следующие месячные ожидаются: ' + nb(dm(pl.nextN)));
+    ask('Месячные начались ' + nb(dm(n)) + '? Схема будет такой:', lines, 'Сдвинуть схему', 'Отмена', function () {
       flushNote();
       var list = anchorList(); list.push(iso(n)); saveAnchors(list);
       var d = loadDiary(n) || {};
@@ -594,7 +596,7 @@ var CYCLE = (function () {
     });
   }
   function askUndoShift(n) {
-    ask('Отменить сдвиг схемы от ' + dm(n) + '?', ['Схема снова будет считаться от предыдущей даты. Отметка «Месячные» в записи за этот день останется.'],
+    ask('Отменить сдвиг схемы от ' + dm(n).replace(' ', '\u00a0') + '?', ['Схема снова будет считаться от предыдущей даты. Отметка «Месячные» в записи за этот день останется.'],
       'Отменить сдвиг', 'Оставить', function () {
         saveAnchors(anchorList().filter(function (s) { return s !== iso(n); }));
         renderAll();
