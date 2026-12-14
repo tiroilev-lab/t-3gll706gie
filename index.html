@@ -26,6 +26,9 @@
     --t-ep: rgba(196, 98, 74, 0.50);
     --break-line: #CDBBA9;
     --t-break: #F4EFE9;
+    --testo: #7A68B4;
+    --diary: #5B4038;
+    --chart-line: #6E3324;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
@@ -34,12 +37,14 @@
     font-size: 18px; line-height: 1.4;
     -webkit-text-size-adjust: 100%;
     padding: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 18px)
-             calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 18px);
+             calc(env(safe-area-inset-bottom) + 96px) calc(env(safe-area-inset-left) + 18px);
   }
+  body.sheet-open { overflow: hidden; }
   main { max-width: 520px; margin: 0 auto; }
   header { margin: 6px 2px 18px; }
   header h1 { font-size: 34px; line-height: 1.1; margin: 0; font-weight: 700; letter-spacing: -0.5px; }
   header .date { color: var(--muted); font-size: 17px; margin-top: 4px; }
+  .view[hidden] { display: none; }
   .card { background: var(--card); border-radius: 22px; padding: 20px; margin-bottom: 16px;
           box-shadow: 0 1px 2px rgba(58,46,42,0.05), 0 6px 20px rgba(58,46,42,0.05); }
   .label { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 600; }
@@ -52,6 +57,7 @@
   .pill.break { background: var(--t-break); border: 1.5px dashed var(--break-line); }
   .pill.e { background: var(--t-e); }
   .pill.ep { background: var(--t-ep); }
+  .pill.before { background: var(--bg); border: 1.5px solid var(--line); }
   .toggles { display: grid; gap: 10px; margin-top: 16px; }
   .toggle { display: flex; align-items: center; justify-content: space-between; width: 100%;
             border: 2px solid var(--line); background: var(--bg); color: var(--ink);
@@ -62,6 +68,20 @@
   .toggle.on .mark { background: var(--accent); border-color: var(--accent); }
   .toggle.on .mark::after { content: ""; width: 9px; height: 15px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -2px); }
   .note { font-size: 15px; color: var(--muted); margin-top: 10px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 16px; padding: 16px; font-family: inherit; font-size: 18px; font-weight: 700;
+         background: var(--accent); color: var(--accent-ink); cursor: pointer; text-align: center; }
+  .btn.soft { background: var(--bg); color: var(--ink); border: 2px solid var(--line); font-weight: 600; }
+  .btn.small { padding: 12px; font-size: 16px; }
+  .btn + .btn { margin-top: 10px; }
+  /* «Как я сегодня?» в карточке «Сегодня» */
+  .howto { margin-top: 16px; }
+  .mini { margin-top: 16px; border: 2px solid var(--line); background: var(--bg); border-radius: 16px; padding: 12px 14px; width: 100%;
+          font-family: inherit; color: var(--ink); text-align: left; cursor: pointer; display: block; }
+  .mini .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 10px; }
+  .mini .it { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink); }
+  .mini .it .f { font-size: 24px; line-height: 1.1; flex: none; }
+  .mini .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 15px; color: var(--muted); }
+  .mini .foot b { color: var(--accent); font-weight: 600; }
   /* calendar */
   .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .cal-head .m { font-size: 20px; font-weight: 700; }
@@ -75,16 +95,20 @@
   .day.ep { background: var(--t-ep); }
   .day.today { border: 2px solid var(--ink); font-weight: 700; }
   .day.sel { box-shadow: 0 0 0 2px var(--accent) inset; }
-  .day.has-tick { padding-bottom: 15px; }
-  .day .tick { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); width: 12px; height: 12px; border-radius: 50%;
+  .day.has-mark { padding-bottom: 15px; }
+  .day .marks { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); display: flex; align-items: center; gap: 3px; }
+  .day .tick { width: 12px; height: 12px; border-radius: 50%; flex: none;
                background: var(--accent); color: #fff; font-size: 8px; line-height: 12px; text-align: center; font-weight: 700; }
   .day .tick.part { background: #fff; color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent) inset; }
+  .day .dmark { width: 8px; height: 8px; border-radius: 50%; background: var(--diary); flex: none; box-shadow: 0 0 0 1.5px #fff; }
+  .day .tmark { width: 7px; height: 7px; background: var(--testo); transform: rotate(45deg); flex: none; border-radius: 1.5px; margin: 0 1px; }
   .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 14px; color: var(--muted); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 16px; height: 16px; border-radius: 5px; display: inline-block; }
-  .detail { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .detail .d { font-size: 17px; font-weight: 700; }
-  .detail .w { font-size: 18px; margin-top: 4px; }
+  .legend i.lg-tick { background: var(--accent); color: #fff; border-radius: 50%; font-size: 10px; line-height: 16px; text-align: center; font-style: normal; font-weight: 700; }
+  .legend i.lg-diary { width: 10px; height: 10px; border-radius: 50%; background: var(--diary); margin: 0 3px; }
+  .legend i.lg-testo { width: 9px; height: 9px; border-radius: 1.5px; background: var(--testo); transform: rotate(45deg); margin: 0 3.5px; }
+  .hint { font-size: 15px; color: var(--muted); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
   /* upcoming */
   .up { list-style: none; margin: 10px 0 0; padding: 0; }
   .up li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -93,6 +117,115 @@
   .up .n { font-weight: 600; }
   .up .r { color: var(--muted); font-size: 16px; }
   footer { font-size: 14px; color: var(--muted); text-align: center; margin: 22px 10px 0; }
+  /* нижняя панель */
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(255,255,255,0.96);
+            border-top: 1px solid var(--line); display: flex; justify-content: center;
+            padding: 6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);
+            -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .tabbar .in { display: flex; width: 100%; max-width: 520px; }
+  .tab { flex: 1; border: 0; background: none; font-family: inherit; color: var(--muted); font-size: 12px; font-weight: 600;
+         display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px; min-height: 54px; cursor: pointer; }
+  .tab svg { width: 26px; height: 26px; }
+  .tab.on { color: var(--accent); }
+  /* лист дня */
+  .scrim { position: fixed; inset: 0; background: rgba(58,46,42,0.38); z-index: 30; opacity: 0; transition: opacity .2s; }
+  .scrim.show { opacity: 1; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-height: 92vh; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+           background: var(--bg); border-radius: 24px 24px 0 0; box-shadow: 0 -8px 30px rgba(58,46,42,0.15);
+           padding: 0 calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 18px);
+           transform: translateY(100%); transition: transform .25s ease; }
+  .sheet.show { transform: translateY(0); }
+  .sheet[hidden], .scrim[hidden] { display: none; }
+  .sheet .in { max-width: 520px; margin: 0 auto; }
+  .sheet-head { position: sticky; top: 0; background: var(--bg); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+                padding: 16px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .sheet-head .d { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .sheet-head .close { border: 0; background: var(--accent); color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; border-radius: 999px; padding: 10px 18px; cursor: pointer; flex: none; }
+  .sec { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+  .sec .w { font-size: 17px; margin-top: 4px; }
+  .sec h3 { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
+  .scale { margin-top: 4px; }
+  .scale + .scale { margin-top: 16px; }
+  .scale .nm { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .sc-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .sc { border: 2px solid var(--line); background: var(--bg); border-radius: 14px; padding: 6px 0 5px; font-family: inherit; color: var(--muted);
+        cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; }
+  .sc .f { font-size: 26px; line-height: 1.15; }
+  .sc .c { font-size: 11.5px; line-height: 1.1; white-space: nowrap; }
+  .sc.on { border-color: var(--accent); background: rgba(196,98,74,0.10); color: var(--ink); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 9px 14px; font-family: inherit; font-size: 16px; cursor: pointer; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .chip.add { border-style: dashed; color: var(--muted); }
+  .addrow { display: flex; gap: 8px; margin-top: 10px; }
+  .addrow input { flex: 1; min-width: 0; font-family: inherit; font-size: 17px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+  .addrow button { border: 0; background: var(--accent); color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; border-radius: 12px; padding: 0 14px; cursor: pointer; }
+  textarea { width: 100%; min-height: 130px; resize: vertical; font-family: inherit; font-size: 17px; line-height: 1.4; padding: 12px; border-radius: 14px;
+             border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+  textarea:focus, .addrow input:focus { outline: 2px solid rgba(196,98,74,0.45); outline-offset: 0; border-color: transparent; }
+  .saved { font-size: 14px; color: var(--muted); margin-top: 6px; min-height: 20px; transition: opacity .3s; }
+  .linkbtn { border: 0; background: none; font-family: inherit; color: var(--muted); font-size: 15px; text-decoration: underline; padding: 8px 0; cursor: pointer; }
+  /* отчёт */
+  .seg { display: flex; background: #EFE6DC; border-radius: 12px; padding: 3px; margin-bottom: 16px; }
+  .seg button { flex: 1; border: 0; background: none; font-family: inherit; font-size: 15px; font-weight: 600; color: var(--muted); padding: 9px 4px; border-radius: 10px; cursor: pointer; }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(58,46,42,0.12); }
+  .card h2 { font-size: 20px; margin: 0 0 4px; font-weight: 700; }
+  .card .cap { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+  .vs { width: 100%; border-collapse: collapse; margin: 6px 0 4px; font-size: 16px; }
+  .vs td { padding: 7px 0; border-top: 1px solid var(--line); }
+  .vs tr:first-child td { border-top: 0; }
+  .vs td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vs td.num b { font-size: 18px; }
+  .vs td.num span { color: var(--muted); font-size: 14px; }
+  .lines { margin-top: 12px; }
+  .lines p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
+  .disc { font-size: 13px; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .readout { min-height: 46px; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  .readout .rd { color: var(--ink); font-weight: 600; font-size: 15px; }
+  .readout .vals { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+  .readout .vals b { color: var(--ink); font-size: 16px; }
+  .mchart + .mchart { margin-top: 6px; }
+  .mchart .t { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 600; }
+  .mchart .t span { font-weight: 400; color: var(--muted); font-size: 14px; }
+  .mchart svg { display: block; width: 100%; touch-action: pan-y; }
+  .sym { margin-top: 12px; }
+  .sym .nm { display: flex; justify-content: space-between; font-size: 15px; }
+  .sym .split { font-size: 13px; color: var(--muted); display: flex; gap: 14px; margin-top: 4px; }
+  .sym .split span { white-space: nowrap; }
+  .sym .split i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .ph { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .ph th { font-size: 12px; color: var(--muted); font-weight: 600; text-align: right; padding: 0 0 6px 8px; white-space: nowrap; }
+  .ph th:first-child { text-align: left; }
+  .ph td { padding: 9px 0 9px 8px; border-top: 1px solid var(--line); text-align: right; }
+  .ph td:first-child { text-align: left; }
+  .ph td .n { display: block; font-size: 12px; color: var(--muted); }
+  .ph .sw { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; margin-top: 10px; }
+  .tbl th { font-size: 12px; color: var(--muted); text-align: right; font-weight: 600; padding: 4px 2px; }
+  .tbl th:first-child, .tbl td:first-child { text-align: left; }
+  .tbl td { text-align: right; padding: 6px 2px; border-top: 1px solid var(--line); }
+  details summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+  .bands { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .bands span { display: inline-flex; align-items: center; gap: 5px; }
+  .bands i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%); background: var(--ink); color: #fff;
+           padding: 10px 18px; border-radius: 999px; font-size: 15px; z-index: 40; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; padding: 26px 20px; }
+  .empty .big { font-size: 44px; line-height: 1; }
+  .empty p { color: var(--muted); font-size: 16px; margin: 10px 0 18px; }
+  .period { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .phint { margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: var(--t-break); border: 1.5px dashed var(--break-line); font-size: 16px; }
+  .phint .btn { margin-top: 10px; }
+  .dlg-wrap { position: fixed; inset: 0; z-index: 50; background: rgba(58,46,42,0.45); display: flex; align-items: center; justify-content: center;
+              padding: 24px calc(env(safe-area-inset-right) + 20px) 24px calc(env(safe-area-inset-left) + 20px); }
+  .dlg-wrap[hidden] { display: none; }
+  .dlg { background: #fff; border-radius: 22px; padding: 20px; width: 100%; max-width: 420px; box-shadow: 0 12px 40px rgba(58,46,42,0.25); }
+  .dlg .dt { font-size: 18px; font-weight: 700; margin-bottom: 10px; line-height: 1.3; }
+  .dlg .dl { font-size: 16px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .dlg-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .dlg-btns .btn { margin: 0; flex: 1; padding: 13px 8px; }
+  @media (prefers-reduced-motion: reduce) { .sheet, .scrim, .toast { transition: none; } }
 </style>
 </head>
 <body>
@@ -102,31 +235,82 @@
     <div class="date" id="todayDate"></div>
   </header>
 
-  <section class="card today" id="todayCard" aria-live="polite"></section>
+  <div class="view" id="view-today">
+    <section class="card today" id="todayCard" aria-live="polite"></section>
+    <section class="card">
+      <div class="label">Ближайшие этапы</div>
+      <ul class="up" id="upcoming"></ul>
+    </section>
+    <footer>Если схема поменяется, приложение и напоминания нужно обновить.</footer>
+  </div>
 
-  <section class="card">
-    <div class="cal-head">
-      <button class="navbtn" id="prevM" aria-label="Предыдущий месяц">‹</button>
-      <div class="m" id="monthTitle"></div>
-      <button class="navbtn" id="nextM" aria-label="Следующий месяц">›</button>
-    </div>
-    <div class="grid" id="calGrid"></div>
-    <div class="legend">
-      <span><i style="background:var(--t-break);border:1.5px dashed var(--break-line)"></i>Перерыв</span>
-      <span><i style="background:var(--t-e)"></i>Эстрожель</span>
-      <span><i style="background:var(--t-ep)"></i>Эстрожель + Прогестан</span>
-      <span><i style="background:var(--accent);color:#fff;border-radius:50%;font-size:10px;line-height:16px;text-align:center;font-style:normal;font-weight:700">✓</i>принято</span>
-    </div>
-    <div class="detail" id="dayDetail"></div>
-  </section>
+  <div class="view" id="view-calendar" hidden>
+    <section class="card">
+      <div class="cal-head">
+        <button class="navbtn" id="prevM" aria-label="Предыдущий месяц">‹</button>
+        <div class="m" id="monthTitle"></div>
+        <button class="navbtn" id="nextM" aria-label="Следующий месяц">›</button>
+      </div>
+      <div class="grid" id="calGrid"></div>
+      <div class="legend">
+        <span><i style="background:var(--t-break);border:1.5px dashed var(--break-line)"></i>Перерыв</span>
+        <span><i style="background:var(--t-e)"></i>Эстрожель</span>
+        <span><i style="background:var(--t-ep)"></i>Эстрожель + Прогестан</span>
+        <span><i class="lg-testo"></i>Тестостерон</span>
+        <span><i class="lg-tick">✓</i>принято</span>
+        <span><i class="lg-diary"></i>запись о самочувствии</span>
+      </div>
+      <div class="hint">Нажмите на любой день: что принимать, отметки «принято» и записи о самочувствии.</div>
+    </section>
+  </div>
 
-  <section class="card">
-    <div class="label">Ближайшие этапы</div>
-    <ul class="up" id="upcoming"></ul>
-  </section>
-
-  <footer>Если схема поменяется, приложение и напоминания нужно обновить.</footer>
+  <div class="view" id="view-report" hidden>
+    <div id="report"></div>
+    <section class="card" id="backup">
+      <h2>Копия данных</h2>
+      <div class="cap">Записи и отметки хранятся только на этом телефоне, в этом приложении. Сохраняйте копию время от времени — например, в «Файлы».</div>
+      <button class="btn soft small" type="button" id="exportBtn">Сохранить копию данных</button>
+      <button class="btn soft small" type="button" id="importBtn">Восстановить из копии</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <div class="saved" id="backupMsg" aria-live="polite"></div>
+    </section>
+  </div>
 </main>
+
+<nav class="tabbar" aria-label="Разделы">
+  <div class="in">
+    <button class="tab on" type="button" data-tab="today" aria-label="Сегодня">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>
+      Сегодня</button>
+    <button class="tab" type="button" data-tab="calendar" aria-label="Календарь">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      Календарь</button>
+    <button class="tab" type="button" data-tab="report" aria-label="Отчёт">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 19.5h17"/><path d="M4.5 15l4.5-5 4 3.5 6.5-7.5"/></svg>
+      Отчёт</button>
+  </div>
+</nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="in">
+    <div class="sheet-head">
+      <div class="d" id="sheetTitle"></div>
+      <button class="close" type="button" id="sheetClose">Готово</button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+<div class="dlg-wrap" id="dlg" hidden>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgText">
+    <div id="dlgText"></div>
+    <div class="dlg-btns">
+      <button class="btn soft small" type="button" id="dlgCancel">Отмена</button>
+      <button class="btn small" type="button" id="dlgOk">Да</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /*SCHEDULE-START*/
@@ -195,17 +379,127 @@ var SCHED = (function () {
            ANCHOR_N: ANCHOR_N, CYCLE_LEN: CYCLE_LEN };
 })();
 /*SCHEDULE-END*/
+/*TESTO-START*/
+// Тестостерон — отдельное правило, не зависит от 31-дневного цикла Эстрожель/Прогестан.
+// Вторник, четверг, суббота, начиная с 15.12.2026. День недели считается по календарной дате (Y/M/D).
+var TESTO = (function () {
+  var TESTO_START = '2026-12-15';
+  var TESTO_DAYS = [2, 4, 6];        // 0 = воскресенье … 6 = суббота: вт, чт, сб
+  var TESTO_DURING_BREAK = true;     // в дни перерыва Эстрожель/Прогестан тестостерон тоже нужен (подтверждено 2026-12-14)
+  var p = TESTO_START.split('-');
+  var START_N = SCHED.dayNum(+p[0], +p[1], +p[2]);
+  function weekdayN(n) { return new Date(n * 86400000).getUTCDay(); }
+  function due(n) {
+    if (n < START_N) return false;
+    if (TESTO_DAYS.indexOf(weekdayN(n)) < 0) return false;
+    if (!TESTO_DURING_BREAK && SCHED.infoN(n).key === 'break') return false;
+    return true;
+  }
+  return { due: due, START_N: START_N, DAYS: TESTO_DAYS, DURING_BREAK: TESTO_DURING_BREAK };
+})();
+/*TESTO-END*/
+/*CYCLE-START*/
+// Перерыв = месячные: день 1 перерыва — день, когда месячные начались.
+// Якоря цикла: встроенный SCHED (26.12.2026) + свои даты из localStorage 'tina-cycle-anchors'.
+// Для даты берётся последний якорь ≤ этой даты и то же правило 31 дня, что в SCHED
+// (1–5 перерыв, 6–19 Эстрожель, 20–31 Эстрожель + Прогестан, повтор до следующего якоря).
+// Без своих якорей всё считается ровно функциями SCHED.
+// Если свой якорь раньше 26.12.2026, встроенный якорь не используется (схема начинается с этого дня).
+var CYCLE = (function () {
+  var userN = [];
+  function setAnchors(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (s) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+      if (!m) return;
+      var n = SCHED.dayNum(+m[1], +m[2], +m[3]), t = SCHED.fromDayNum(n);
+      if (t.y !== +m[1] || t.m !== +m[2] || t.d !== +m[3]) return;
+      if (out.indexOf(n) < 0) out.push(n);
+    });
+    userN = out.sort(function (a, b) { return a - b; });
+  }
+  function anchorsN() {
+    var a = userN.slice();
+    if (!(a.length && a[0] < SCHED.ANCHOR_N) && a.indexOf(SCHED.ANCHOR_N) < 0) a.push(SCHED.ANCHOR_N);
+    return a.sort(function (x, y) { return x - y; });
+  }
+  function infoN(n) {
+    if (!userN.length) return SCHED.infoN(n);
+    var A = anchorsN(), cur = null, next = null;
+    for (var i = 0; i < A.length; i++) { if (A[i] <= n) cur = A[i]; else { next = A[i]; break; } }
+    if (cur === null) return { key: 'before', daysToStart: A[0] - n, nextKey: 'break', nextStartN: A[0] };
+    var sh = cur - SCHED.ANCHOR_N;
+    var r = SCHED.infoN(n - sh);
+    var o = { key: r.key, cycleNo: r.cycleNo, cycleDay: r.cycleDay, dayInPhase: r.dayInPhase, phaseLen: r.phaseLen,
+              phaseStartN: r.phaseStartN + sh, phaseEndN: r.phaseEndN + sh, nextKey: r.nextKey, nextStartN: r.nextStartN + sh, anchorN: cur };
+    if (next !== null && o.phaseEndN >= next) { o.phaseEndN = next - 1; o.nextKey = 'break'; o.nextStartN = next; }
+    return o;
+  }
+  function upcoming(n, count) {
+    if (!userN.length) return SCHED.upcoming(n, count);
+    var out = [], startN = infoN(n).nextStartN;
+    for (var i = 0; i < count; i++) {
+      var p = infoN(startN);
+      out.push({ key: p.key, startN: p.phaseStartN, endN: p.phaseEndN, len: p.phaseEndN - p.phaseStartN + 1, cycleNo: p.cycleNo });
+      startN = p.phaseEndN + 1;
+    }
+    return out;
+  }
+  // План одного цикла от дня A (по тем же правилам SCHED): этапы и день следующих ожидаемых месячных.
+  function planFrom(A) {
+    var out = [], d = 0;
+    while (d < SCHED.CYCLE_LEN) {
+      var r = SCHED.infoN(SCHED.ANCHOR_N + d);
+      out.push({ key: r.key, startN: A + d, endN: A + d + r.phaseLen - 1 });
+      d += r.phaseLen;
+    }
+    return { phases: out, nextN: A + SCHED.CYCLE_LEN };
+  }
+  return { setAnchors: setAnchors, infoN: infoN, upcoming: upcoming, planFrom: planFrom,
+           isUserAnchor: function (n) { return userN.indexOf(n) >= 0; },
+           hasUser: function () { return userN.length > 0; },
+           startN: function () { return anchorsN()[0]; } };
+})();
+/*CYCLE-END*/
 
+/* ===== Хранение данных (localStorage, все значения — JSON-строки) =====
+   tina-taken:YYYY-MM-DD   {"e":true,"p":false,"t":true}
+       Отметки «принято». Ключи e (Эстрожель) и p (Прогестан) — с первой версии, не менять;
+       t (Тестостерон) добавлен 2026-12-14. Отсутствующий ключ = не отмечено.
+   tina-diary:YYYY-MM-DD   {"v":1,"well":4,"mood":3,"energy":3,"sleep":5,
+                            "sym":["hot","c:Свой вариант"],"note":"текст","upd":"2026-12-14T10:00:00.000Z"}
+       Дневник самочувствия, схема версии v=1. Шкалы well/mood/energy/sleep — целые 1..5,
+       каждая необязательна (нет ключа = не выбрано). sym — id из SYMPTOMS или "c:"+название своего.
+       Запись удаляется, когда в ней не осталось ни шкал, ни симптомов, ни текста.
+   tina-custom-symptoms    {"v":1,"list":["Свой вариант", ...]}   — свои симптомы в порядке добавления.
+   tina-cycle-anchors      {"v":1,"list":["2027-01-29", ...]}     — дни, когда начались месячные (= день 1 перерыва),
+                            по возрастанию. Схема считается от последней такой даты ≤ дня (см. блок CYCLE).
+   Файл копии (.json): {"app":"tina-hormones","v":1,"exported":"ISO-время","data":{"<ключ>":"<значение как в localStorage>"}}
+*/
 (function () {
   var MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
   var MONTHS_NOM = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  var MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
   var WEEKDAYS = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
   var DOW_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-  var NAME = { 'break': 'Перерыв', e: 'Эстрожель', ep: 'Эстрожель + Прогестан' };
-  var MED_NAME = { e: 'Эстрожель', p: 'Прогестан' };
+  var NAME = { 'break': 'Перерыв', e: 'Эстрожель', ep: 'Эстрожель + Прогестан', before: 'До начала схемы' };
+  var MED_NAME = { e: 'Эстрожель', p: 'Прогестан', t: 'Тестостерон' };
   // Время приёма — единственное место, где оно задано.
-  var MED_TIME = { e: '09:00', p: '21:00' };
+  var MED_TIME = { e: '09:00', p: '21:00', t: '09:00' };
   function medLabel(med) { return MED_NAME[med] + ' · ' + MED_TIME[med]; }
+
+  var SCALES = [
+    { k: 'well', name: 'Самочувствие', low: 'самочувствие', abbr: 'Самоч.' },
+    { k: 'mood', name: 'Настроение', low: 'настроение', abbr: 'Настр.' },
+    { k: 'energy', name: 'Энергия', low: 'энергия', abbr: 'Энерг.' },
+    { k: 'sleep', name: 'Сон', low: 'сон', abbr: 'Сон' }
+  ];
+  var FACES = ['😖', '🙁', '😐', '🙂', '😊'];
+  var CAPTIONS = ['плохо', 'так себе', 'средне', 'хорошо', 'отлично'];
+  var SYMPTOMS = [['hot', 'Приливы'], ['head', 'Головная боль'], ['edema', 'Отёки'], ['irrit', 'Раздражительность'], ['bleed', 'Месячные']];
+  var PHASE_ORDER = ['before', 'break', 'e', 'ep'];
+  var PHASE_FILL = { before: '#FFFFFF', 'break': '#F4EFE9', e: 'rgba(196,98,74,0.22)', ep: 'rgba(196,98,74,0.50)' };
+  var MIN_ENTRIES = 2;
 
   function plural(n, one, few, many) {
     var a = n % 10, b = n % 100;
@@ -217,12 +511,17 @@ var SCHED = (function () {
   function iso(n) { var t = ymd(n); return t.y + '-' + (t.m < 10 ? '0' : '') + t.m + '-' + (t.d < 10 ? '0' : '') + t.d; }
   function dm(n) { var t = ymd(n); return t.d + ' ' + MONTHS_GEN[t.m - 1]; }
   function dmy(n) { var t = ymd(n); return t.d + ' ' + MONTHS_GEN[t.m - 1] + ' ' + t.y; }
+  function dshort(n) { var t = ymd(n); return t.d + ' ' + MONTHS_SHORT[t.m - 1]; }
   function weekday(n) { return WEEKDAYS[new Date(n * 86400000).getUTCDay()]; }
   function range(a, b) {
     var A = ymd(a), B = ymd(b);
     if (A.y === B.y && A.m === B.m) return A.d + '–' + B.d + ' ' + MONTHS_GEN[B.m - 1];
     return dm(a) + ' – ' + dm(b);
   }
+  function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  // Среднее с округлением до десятых (половина — вверх); s и c — целые.
+  function avg10(s, c) { return Math.round((10 * s) / c) / 10; }
+  function fmt(v) { return v.toFixed(1).replace('.', ','); }
 
   // «Сегодня»: локальная дата устройства; ?date=YYYY-MM-DD — для проверки.
   function computeToday() {
@@ -236,26 +535,133 @@ var SCHED = (function () {
     return SCHED.dayNum(now.getFullYear(), now.getMonth() + 1, now.getDate());
   }
 
-  // Хранение отметок «принято» по дате.
+  // ---- хранилище ----
   var mem = {};
-  function load(n) {
-    var k = 'tina-taken:' + iso(n);
-    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : {}; }
-    catch (e) { return mem[k] || {}; }
+  function sGet(k) {
+    try { return localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }
   }
-  function save(n, obj) {
-    var k = 'tina-taken:' + iso(n);
-    try { localStorage.setItem(k, JSON.stringify(obj)); } catch (e) { mem[k] = obj; }
+  function sSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  function sDel(k) { try { localStorage.removeItem(k); } catch (e) {} delete mem[k]; }
+  function sKeys() {
+    var out = [];
+    try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) {}
+    Object.keys(mem).forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
+    return out;
+  }
+  function jget(k, def) {
+    var v = sGet(k);
+    if (!v) return def;
+    try { var o = JSON.parse(v); return (o && typeof o === 'object') ? o : def; } catch (e) { return def; }
+  }
+  function load(n) { return jget('tina-taken:' + iso(n), {}); }
+  function save(n, obj) { sSet('tina-taken:' + iso(n), JSON.stringify(obj)); }
+
+  function syncAnchors() { var o = jget('tina-cycle-anchors', null); CYCLE.setAnchors(o && Array.isArray(o.list) ? o.list : []); }
+  function anchorList() { var o = jget('tina-cycle-anchors', null); return (o && Array.isArray(o.list)) ? o.list.filter(function (s) { return typeof s === 'string'; }) : []; }
+  function saveAnchors(list) {
+    list = list.filter(function (s, i) { return list.indexOf(s) === i; }).sort();
+    if (list.length) sSet('tina-cycle-anchors', JSON.stringify({ v: 1, list: list })); else sDel('tina-cycle-anchors');
+    syncAnchors();
+  }
+  var SHIFT_NOTE = 'Напоминания в Календаре сами не сдвинулись — их нужно обновить.';
+
+  // Диалог подтверждения (две кнопки).
+  function ask(title, lines, okLabel, cancelLabel, onOk) {
+    var w = document.getElementById('dlg'), t = document.getElementById('dlgText');
+    t.innerHTML = '';
+    t.appendChild(el('div', 'dt', title));
+    lines.forEach(function (l) { t.appendChild(el('div', 'dl', l)); });
+    var ok = document.getElementById('dlgOk'), no = document.getElementById('dlgCancel');
+    ok.textContent = okLabel; no.textContent = cancelLabel;
+    w.hidden = false;
+    ok.onclick = function () { w.hidden = true; onOk(); };
+    no.onclick = function () { w.hidden = true; };
+  }
+  // «Месячные начались в этот день»: показать новый план и, если согласна, сдвинуть схему.
+  function askPeriodStart(n) {
+    var pl = CYCLE.planFrom(n);
+    var lines = pl.phases.map(function (ph) { return NAME[ph.key] + ': ' + range(ph.startN, ph.endN); });
+    lines.push('Следующие месячные ожидаются: ' + dm(pl.nextN));
+    ask('Месячные начались ' + dm(n) + '? Схема будет такой:', lines, 'Сдвинуть схему', 'Отмена', function () {
+      flushNote();
+      var list = anchorList(); list.push(iso(n)); saveAnchors(list);
+      var d = loadDiary(n) || {};
+      var arr = Array.isArray(d.sym) ? d.sym : [];
+      if (arr.indexOf('bleed') < 0) arr.push('bleed');
+      d.sym = arr; saveDiary(n, d);
+      renderAll();
+      toast('Схема сдвинута');
+    });
+  }
+  function askUndoShift(n) {
+    ask('Отменить сдвиг схемы от ' + dm(n) + '?', ['Схема снова будет считаться от предыдущей даты. Отметка «Месячные» в записи за этот день останется.'],
+      'Отменить сдвиг', 'Оставить', function () {
+        saveAnchors(anchorList().filter(function (s) { return s !== iso(n); }));
+        renderAll();
+        toast('Сдвиг отменён');
+      });
+  }
+  function periodBlock(n, box) {
+    var w = el('div', 'period');
+    w.id = 'periodBlock';
+    if (CYCLE.isUserAnchor(n)) {
+      w.appendChild(el('div', 'w', 'Начало месячных — схема посчитана от этого дня.'));
+      var u = el('button', 'linkbtn', 'Отменить сдвиг'); u.type = 'button'; u.id = 'undoShift';
+      u.addEventListener('click', function () { askUndoShift(n); });
+      w.appendChild(u);
+      w.appendChild(el('div', 'note', SHIFT_NOTE));
+    } else {
+      var b = el('button', 'btn soft small', 'Месячные начались в этот день'); b.type = 'button'; b.id = 'periodBtn';
+      b.addEventListener('click', function () { askPeriodStart(n); });
+      w.appendChild(b);
+    }
+    box.appendChild(w);
+  }
+
+  function medsDue(n) {
+    var due = SCHED.meds(CYCLE.infoN(n).key).slice();
+    if (TESTO.due(n)) due.push('t');
+    return due;
   }
   function takenState(n) {
-    var due = SCHED.meds(SCHED.infoN(n).key);
+    var due = medsDue(n);
     if (!due.length) return 'none';
     var s = load(n), c = 0;
     due.forEach(function (x) { if (s[x]) c++; });
     return c === 0 ? 'none' : (c === due.length ? 'all' : 'part');
   }
 
-  var todayN, viewY, viewM, selN;
+  function isScale(v) { return typeof v === 'number' && v >= 1 && v <= 5 && Math.floor(v) === v; }
+  function hasContent(d) {
+    if (!d) return false;
+    for (var i = 0; i < SCALES.length; i++) if (isScale(d[SCALES[i].k])) return true;
+    if (Array.isArray(d.sym) && d.sym.length) return true;
+    return typeof d.note === 'string' && d.note.trim() !== '';
+  }
+  function loadDiary(n) { return jget('tina-diary:' + iso(n), null); }
+  function saveDiary(n, d) {
+    var k = 'tina-diary:' + iso(n);
+    d.v = 1; d.upd = new Date().toISOString();
+    if (hasContent(d)) sSet(k, JSON.stringify(d)); else sDel(k);
+  }
+  function customList() {
+    var o = jget('tina-custom-symptoms', null);
+    return (o && Array.isArray(o.list)) ? o.list.filter(function (x) { return typeof x === 'string' && x; }) : [];
+  }
+  function symLabel(id) {
+    if (id.slice(0, 2) === 'c:') return id.slice(2);
+    for (var i = 0; i < SYMPTOMS.length; i++) if (SYMPTOMS[i][0] === id) return SYMPTOMS[i][1];
+    return id;
+  }
+  function symLow(id) { return id.slice(0, 2) === 'c:' ? id.slice(2) : symLabel(id).toLowerCase(); }
+  function allSymIds(extra) {
+    var ids = SYMPTOMS.map(function (s) { return s[0]; });
+    customList().forEach(function (l) { if (ids.indexOf('c:' + l) < 0) ids.push('c:' + l); });
+    (extra || []).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    return ids;
+  }
+
+  var todayN, viewY, viewM, selN, sheetN = null, tab = 'today', period = '30', crossN = null;
 
   function el(tag, cls, text) {
     var x = document.createElement(tag);
@@ -263,15 +669,28 @@ var SCHED = (function () {
     if (text != null) x.textContent = text;
     return x;
   }
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs) {
+    var x = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) x.setAttribute(k, attrs[k]);
+    return x;
+  }
+  var toastT;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
 
-  function togglesFor(n, container) {
-    var due = SCHED.meds(SCHED.infoN(n).key);
+  function togglesFor(n, container, onChange) {
+    var due = medsDue(n);
     var wrap = el('div', 'toggles');
     var s = load(n);
     due.forEach(function (med) {
       var b = el('button', 'toggle' + (s[med] ? ' on' : ''));
       b.type = 'button';
       b.setAttribute('aria-pressed', s[med] ? 'true' : 'false');
+      b.setAttribute('data-med', med);
       var left = el('span');
       left.appendChild(document.createTextNode(medLabel(med)));
       left.appendChild(el('span', 'state', s[med] ? 'Принято' : 'Нажмите, когда примете'));
@@ -281,7 +700,7 @@ var SCHED = (function () {
         var cur = load(n);
         cur[med] = !cur[med];
         save(n, cur);
-        renderAll();
+        onChange();
       });
       wrap.appendChild(b);
     });
@@ -292,37 +711,85 @@ var SCHED = (function () {
     document.getElementById('todayDate').textContent = weekday(todayN) + ', ' + dmy(todayN);
   }
 
+  function breakTitle(n) { return TESTO.due(n) ? 'Перерыв: Эстрожель и Прогестан не принимать' : 'Перерыв — ничего не принимать'; }
+
   function renderToday() {
     var c = document.getElementById('todayCard');
     c.innerHTML = '';
-    var inf = SCHED.infoN(todayN);
+    var inf = CYCLE.infoN(todayN);
+    var due = medsDue(todayN);
     c.appendChild(el('div', 'label', 'Сегодня'));
     if (inf.key === 'before') {
-      c.appendChild(el('div', 'what', 'Схема начинается ' + dm(SCHED.ANCHOR_N)));
+      c.appendChild(el('div', 'what', 'Схема начинается ' + dm(CYCLE.startN())));
       c.appendChild(el('div', 'sub', 'До начала: ' + inf.daysToStart + ' ' + plural(inf.daysToStart, 'день', 'дня', 'дней')));
+      if (due.length) togglesFor(todayN, c, renderAll);
       var meta = el('div', 'meta');
       meta.appendChild(document.createTextNode('Первый этап: '));
       meta.appendChild(el('b', null, 'Перерыв'));
-      var up = SCHED.upcoming(todayN, 2);
+      var up = CYCLE.upcoming(todayN, 2);
       meta.appendChild(document.createTextNode(' ' + range(up[0].startN, up[0].endN) + ', затем '));
       meta.appendChild(el('b', null, NAME[up[1].key]));
       meta.appendChild(document.createTextNode(' с ' + dm(up[1].startN) + '.'));
       c.appendChild(meta);
+    } else {
+      if (inf.key === 'break') {
+        c.appendChild(el('div', 'what', TESTO.due(todayN) ? 'Перерыв' : 'Перерыв — ничего не принимать'));
+        var mens = CYCLE.isUserAnchor(inf.phaseStartN) ? 'Месячные начались ' + dm(inf.phaseStartN) + '.' : 'Ожидаются месячные.';
+        c.appendChild(el('div', 'sub', TESTO.due(todayN) ? 'Эстрожель и Прогестан не принимать. ' + mens : mens));
+      } else {
+        c.appendChild(el('div', 'what accent', NAME[inf.key]));
+      }
+      c.appendChild(el('span', 'pill ' + inf.key, 'День ' + inf.dayInPhase + ' из ' + inf.phaseLen));
+      if (due.length) togglesFor(todayN, c, renderAll);
+      var meta2 = el('div', 'meta');
+      meta2.appendChild(document.createTextNode('Дальше: '));
+      meta2.appendChild(el('b', null, NAME[inf.nextKey]));
+      meta2.appendChild(document.createTextNode(' с ' + dm(inf.nextStartN)));
+      c.appendChild(meta2);
+      var hint = (inf.key === 'ep' && inf.dayInPhase > inf.phaseLen - 3) || (inf.key === 'break' && !CYCLE.isUserAnchor(inf.phaseStartN));
+      if (hint && !CYCLE.isUserAnchor(todayN)) {
+        var hb = el('div', 'phint'); hb.id = 'periodHint';
+        hb.appendChild(el('div', null, 'Начались месячные? Отметьте — схема подстроится.'));
+        var bb = el('button', 'btn soft small', 'Месячные начались сегодня'); bb.type = 'button';
+        bb.addEventListener('click', function () { askPeriodStart(todayN); });
+        hb.appendChild(bb);
+        c.appendChild(hb);
+      }
+    }
+    if (CYCLE.hasUser()) { var sn = el('div', 'note', SHIFT_NOTE); sn.id = 'shiftNote'; c.appendChild(sn); }
+    howBlock(c);
+  }
+
+  // «Как я сегодня?» — кнопка или краткая сводка.
+  function howBlock(c) {
+    var d = loadDiary(todayN);
+    if (!hasContent(d)) {
+      var b = el('button', 'btn howto', 'Как я сегодня?');
+      b.type = 'button'; b.id = 'howBtn';
+      b.addEventListener('click', function () { openSheet(todayN); });
+      c.appendChild(b);
       return;
     }
-    if (inf.key === 'break') {
-      c.appendChild(el('div', 'what', 'Перерыв — ничего не принимать'));
-      c.appendChild(el('div', 'sub', 'Ожидаются месячные'));
-    } else {
-      c.appendChild(el('div', 'what accent', NAME[inf.key]));
-    }
-    c.appendChild(el('span', 'pill ' + inf.key, 'День ' + inf.dayInPhase + ' из ' + inf.phaseLen));
-    if (inf.key !== 'break') togglesFor(todayN, c);
-    var meta2 = el('div', 'meta');
-    meta2.appendChild(document.createTextNode('Дальше: '));
-    meta2.appendChild(el('b', null, NAME[inf.nextKey]));
-    meta2.appendChild(document.createTextNode(' с ' + dm(inf.nextStartN)));
-    c.appendChild(meta2);
+    var m = el('button', 'mini');
+    m.type = 'button'; m.id = 'howSummary';
+    m.appendChild(el('div', 'label', 'Как я сегодня'));
+    var row = el('div', 'row');
+    SCALES.forEach(function (s) {
+      var it = el('div', 'it');
+      it.appendChild(el('span', 'f', isScale(d[s.k]) ? FACES[d[s.k] - 1] : '·'));
+      it.appendChild(document.createTextNode(s.name));
+      row.appendChild(it);
+    });
+    m.appendChild(row);
+    var foot = el('div', 'foot');
+    var ns = Array.isArray(d.sym) ? d.sym.length : 0;
+    var txt = ns ? ns + ' ' + plural(ns, 'симптом', 'симптома', 'симптомов') : 'без симптомов';
+    if (typeof d.note === 'string' && d.note.trim()) txt += ' · есть заметка';
+    foot.appendChild(el('span', null, txt));
+    foot.appendChild(el('b', null, 'Изменить'));
+    m.appendChild(foot);
+    m.addEventListener('click', function () { openSheet(todayN); });
+    c.appendChild(m);
   }
 
   function renderCalendar() {
@@ -336,64 +803,797 @@ var SCHED = (function () {
     var nextFirst = viewM === 12 ? SCHED.dayNum(viewY + 1, 1, 1) : SCHED.dayNum(viewY, viewM + 1, 1);
     for (var n = firstN; n < nextFirst; n++) {
       (function (n) {
-        var inf = SCHED.infoN(n);
+        var inf = CYCLE.infoN(n);
         var cls = 'day' + (inf.key !== 'before' ? ' ' + inf.key : '') + (n === todayN ? ' today' : '') + (n === selN ? ' sel' : '');
         var b = el('button', cls, String(ymd(n).d));
         b.type = 'button';
-        b.setAttribute('aria-label', dmy(n) + (inf.key !== 'before' ? ', ' + NAME[inf.key] : ''));
+        b.setAttribute('data-iso', iso(n));
+        var lbl = dmy(n) + (inf.key !== 'before' ? ', ' + NAME[inf.key] : '');
+        var marks = el('span', 'marks');
+        if (TESTO.due(n)) { marks.appendChild(el('span', 'tmark')); lbl += ', Тестостерон'; }
         var ts = takenState(n);
-        if (ts !== 'none') { b.classList.add('has-tick'); b.appendChild(el('span', 'tick' + (ts === 'part' ? ' part' : ''), '✓')); }
-        b.addEventListener('click', function () { selN = n; renderCalendar(); renderDetail(); });
+        if (ts !== 'none') { marks.appendChild(el('span', 'tick' + (ts === 'part' ? ' part' : ''), '✓')); lbl += ts === 'all' ? ', принято' : ', принято частично'; }
+        if (hasContent(loadDiary(n))) { marks.appendChild(el('span', 'dmark')); lbl += ', есть запись'; }
+        if (marks.childNodes.length) { b.classList.add('has-mark'); b.appendChild(marks); }
+        b.setAttribute('aria-label', lbl);
+        b.addEventListener('click', function () { selN = n; renderCalendar(); openSheet(n); });
         g.appendChild(b);
       })(n);
     }
   }
 
-  function renderDetail() {
-    var c = document.getElementById('dayDetail');
-    c.innerHTML = '';
-    var n = selN;
-    var inf = SCHED.infoN(n);
-    c.appendChild(el('div', 'd', (n === todayN ? 'Сегодня, ' : '') + weekday(n) + ', ' + dmy(n)));
-    if (inf.key === 'before') {
-      c.appendChild(el('div', 'w', 'До начала схемы. Схема начинается ' + dm(SCHED.ANCHOR_N) + '.'));
-      return;
-    }
-    if (inf.key === 'break') {
-      c.appendChild(el('div', 'w', 'Перерыв — ничего не принимать. Ожидаются месячные.'));
-    } else {
-      c.appendChild(el('div', 'w', SCHED.meds(inf.key).map(medLabel).join(', ')));
-    }
-    c.appendChild(el('span', 'pill ' + inf.key, 'День ' + inf.dayInPhase + ' из ' + inf.phaseLen));
-    if (inf.key === 'break') return;
-    if (n === todayN) c.appendChild(el('div', 'note', 'Отметки «принято» — в карточке «Сегодня» выше.'));
-    else if (n < todayN) togglesFor(n, c);
-    else c.appendChild(el('div', 'note', 'Отметить «принято» можно в этот день.'));
-  }
-
   function renderUpcoming() {
     var ul = document.getElementById('upcoming');
     ul.innerHTML = '';
-    SCHED.upcoming(todayN, 4).forEach(function (p) {
+    CYCLE.upcoming(todayN, 4).forEach(function (p) {
       var li = el('li');
       var sw = el('span', 'sw');
       if (p.key === 'break') sw.style.border = '1.5px dashed var(--break-line)';
       sw.style.background = p.key === 'break' ? 'var(--t-break)' : (p.key === 'e' ? 'var(--t-e)' : 'var(--t-ep)');
       li.appendChild(sw);
       var box = el('div');
-      var title = p.key === 'break' ? 'Перерыв — ничего не принимать' : NAME[p.key];
+      var title = p.key === 'break' ? (TESTO.DURING_BREAK ? 'Перерыв — без Эстрожеля и Прогестана' : 'Перерыв — ничего не принимать') : NAME[p.key];
       box.appendChild(el('div', 'n', title));
       box.appendChild(el('div', 'r', range(p.startN, p.endN) + ' · ' + p.len + ' ' + plural(p.len, 'день', 'дня', 'дней')));
       li.appendChild(box);
       ul.appendChild(li);
     });
+    var li2 = el('li');
+    var sw2 = el('span', 'sw');
+    sw2.style.background = 'var(--testo)'; sw2.style.transform = 'rotate(45deg) scale(0.75)'; sw2.style.borderRadius = '2px';
+    li2.appendChild(sw2);
+    var box2 = el('div');
+    box2.appendChild(el('div', 'n', 'Тестостерон'));
+    box2.appendChild(el('div', 'r', 'вторник, четверг, суббота · ' + MED_TIME.t + ' · с ' + dm(TESTO.START_N)));
+    li2.appendChild(box2);
+    ul.appendChild(li2);
+  }
+
+  // ---------- лист дня ----------
+  var noteTimer = null, pendingNote = null;
+  function flushNote() {
+    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+    if (pendingNote) { var p = pendingNote; pendingNote = null; p(); }
+  }
+  function markSaved() {
+    var s = document.getElementById('sheetSaved');
+    if (s) { s.textContent = 'Сохранено'; s.style.opacity = '1'; }
+  }
+  function updDiary(n, fn) {
+    var d = loadDiary(n) || {};
+    fn(d);
+    saveDiary(n, d);
+    markSaved();
+    refreshBehind();
+  }
+  function refreshBehind() {
+    renderToday(); renderCalendar();
+    if (tab === 'report') renderReport();
+  }
+
+  function openSheet(n) {
+    flushNote();
+    sheetN = n;
+    renderSheet();
+    var sh = document.getElementById('sheet'), sc = document.getElementById('scrim');
+    sh.hidden = false; sc.hidden = false;
+    sh.scrollTop = 0;
+    void sh.offsetWidth;
+    sh.classList.add('show'); sc.classList.add('show');
+    document.body.classList.add('sheet-open');
+  }
+  function closeSheet() {
+    flushNote();
+    var sh = document.getElementById('sheet'), sc = document.getElementById('scrim');
+    sh.classList.remove('show'); sc.classList.remove('show');
+    document.body.classList.remove('sheet-open');
+    sheetN = null;
+    setTimeout(function () { if (sheetN === null) { sh.hidden = true; sc.hidden = true; } }, 260);
+    refreshBehind();
+  }
+
+  function renderSheet() {
+    var n = sheetN;
+    var title = document.getElementById('sheetTitle');
+    title.innerHTML = '';
+    title.appendChild(document.createTextNode(n === todayN ? 'Сегодня, ' + weekday(n) + ', ' + dmy(n) : cap1(weekday(n)) + ', ' + dmy(n)));
+    var sv0 = el('div', 'saved', ''); sv0.id = 'sheetSaved'; sv0.style.marginTop = '2px';
+    title.appendChild(sv0);
+    var body = document.getElementById('sheetBody');
+    body.innerHTML = '';
+    var inf = CYCLE.infoN(n);
+    var due = medsDue(n);
+
+    var s1 = el('div', 'sec');
+    s1.id = 'sheetSched';
+    if (inf.key === 'before') {
+      s1.appendChild(el('span', 'pill before', 'До начала схемы'));
+      s1.appendChild(el('div', 'w', n <= todayN
+        ? 'Схема начинается ' + dm(CYCLE.startN()) + ' — записи о самочувствии можно вести уже сейчас.'
+        : 'Схема начинается ' + dm(CYCLE.startN()) + '.'));
+    } else {
+      s1.appendChild(el('span', 'pill ' + inf.key, NAME[inf.key] + ' · день ' + inf.dayInPhase + ' из ' + inf.phaseLen));
+      if (inf.key === 'break') s1.appendChild(el('div', 'w', breakTitle(n) + '. ' + (CYCLE.isUserAnchor(inf.phaseStartN) ? 'Месячные начались ' + dm(inf.phaseStartN) + '.' : 'Ожидаются месячные.')));
+    }
+    if (due.length) {
+      if (n > todayN) s1.appendChild(el('div', 'w', 'Нужно будет: ' + due.map(medLabel).join(', ')));
+      if (n <= todayN) {
+        var tw = el('div'); tw.id = 'sheetToggles';
+        s1.appendChild(tw);
+        var redrawT = function () { tw.innerHTML = ''; togglesFor(n, tw, function () { redrawT(); markSaved(); refreshBehind(); }); };
+        redrawT();
+      } else {
+        s1.appendChild(el('div', 'note', 'Отметить «принято» можно в этот день.'));
+      }
+    } else if (inf.key !== 'before' && inf.key !== 'break') {
+      s1.appendChild(el('div', 'w', 'Ничего принимать не нужно.'));
+    }
+    if (n <= todayN) periodBlock(n, s1);
+    body.appendChild(s1);
+
+    if (n > todayN) {
+      var sf = el('div', 'sec');
+      sf.id = 'sheetFuture';
+      sf.appendChild(el('div', 'w', 'Записи о самочувствии можно делать в этот день или позже.'));
+      body.appendChild(sf);
+      return;
+    }
+    var d = loadDiary(n) || {};
+
+    // шкалы
+    var s2 = el('div', 'sec');
+    s2.appendChild(el('h3', null, n === todayN ? 'Как я сегодня?' : 'Как я была в этот день?'));
+    SCALES.forEach(function (sc) {
+      var box = el('div', 'scale');
+      box.setAttribute('data-scale', sc.k);
+      box.appendChild(el('div', 'nm', sc.name));
+      var row = el('div', 'sc-row');
+      row.setAttribute('role', 'radiogroup');
+      row.setAttribute('aria-label', sc.name);
+      for (var v = 1; v <= 5; v++) {
+        (function (v) {
+          var b = el('button', 'sc' + (d[sc.k] === v ? ' on' : ''));
+          b.type = 'button';
+          b.setAttribute('data-v', String(v));
+          b.setAttribute('role', 'radio');
+          b.setAttribute('aria-checked', d[sc.k] === v ? 'true' : 'false');
+          b.setAttribute('aria-label', sc.name + ': ' + v + ' — ' + CAPTIONS[v - 1]);
+          b.appendChild(el('span', 'f', FACES[v - 1]));
+          b.appendChild(el('span', 'c', CAPTIONS[v - 1]));
+          b.addEventListener('click', function () {
+            var cur;
+            updDiary(n, function (dd) { if (dd[sc.k] === v) delete dd[sc.k]; else dd[sc.k] = v; cur = dd[sc.k]; });
+            Array.prototype.forEach.call(row.children, function (x) {
+              var on = +x.getAttribute('data-v') === cur;
+              x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+            showClear();
+          });
+          row.appendChild(b);
+        })(v);
+      }
+      box.appendChild(row);
+      s2.appendChild(box);
+    });
+    body.appendChild(s2);
+
+    // симптомы
+    var s3 = el('div', 'sec');
+    s3.appendChild(el('h3', null, 'Симптомы'));
+    var chips = el('div', 'chips');
+    chips.id = 'chips';
+    s3.appendChild(chips);
+    var addRow = el('div', 'addrow');
+    addRow.hidden = true;
+    var inp = el('input');
+    inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'Свой симптом'; inp.setAttribute('aria-label', 'Свой вариант');
+    var addB = el('button', null, 'Добавить'); addB.type = 'button';
+    addRow.appendChild(inp); addRow.appendChild(addB);
+    s3.appendChild(addRow);
+    function drawChips() {
+      chips.innerHTML = '';
+      var cur = loadDiary(n) || {};
+      var sel = Array.isArray(cur.sym) ? cur.sym : [];
+      allSymIds(sel).forEach(function (id) {
+        var on = sel.indexOf(id) >= 0;
+        var b = el('button', 'chip' + (on ? ' on' : ''), symLabel(id));
+        b.type = 'button';
+        b.setAttribute('data-sym', id);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          updDiary(n, function (dd) {
+            var arr = Array.isArray(dd.sym) ? dd.sym : [];
+            var i = arr.indexOf(id);
+            if (i >= 0) arr.splice(i, 1); else arr.push(id);
+            dd.sym = arr;
+            if (!arr.length) delete dd.sym;
+          });
+          drawChips(); showClear();
+        });
+        chips.appendChild(b);
+      });
+      var add = el('button', 'chip add', '+ свой вариант');
+      add.type = 'button'; add.id = 'addSym';
+      add.addEventListener('click', function () { addRow.hidden = false; inp.focus(); });
+      chips.appendChild(add);
+    }
+    function addCustom() {
+      var label = inp.value.replace(/\s+/g, ' ').trim();
+      if (!label) return;
+      label = cap1(label);
+      var id = null;
+      SYMPTOMS.forEach(function (s) { if (s[1].toLowerCase() === label.toLowerCase()) id = s[0]; });
+      if (!id) {
+        var list = customList(), found = null;
+        list.forEach(function (l) { if (l.toLowerCase() === label.toLowerCase()) found = l; });
+        if (!found) { list.push(label); sSet('tina-custom-symptoms', JSON.stringify({ v: 1, list: list })); found = label; }
+        id = 'c:' + found;
+      }
+      updDiary(n, function (dd) {
+        var arr = Array.isArray(dd.sym) ? dd.sym : [];
+        if (arr.indexOf(id) < 0) arr.push(id);
+        dd.sym = arr;
+      });
+      inp.value = ''; addRow.hidden = true;
+      drawChips(); showClear();
+    }
+    addB.addEventListener('click', addCustom);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } });
+    drawChips();
+    body.appendChild(s3);
+
+    // заметка
+    var s4 = el('div', 'sec');
+    s4.appendChild(el('h3', null, 'Заметка'));
+    var ta = el('textarea');
+    ta.id = 'note';
+    ta.placeholder = 'Как прошёл день, что заметили…';
+    ta.setAttribute('aria-label', 'Заметка');
+    ta.value = typeof d.note === 'string' ? d.note : '';
+    var saved = el('div', 'saved', '');
+    saved.id = 'noteSaved';
+    ta.addEventListener('input', function () {
+      saved.textContent = '…';
+      var val = ta.value;
+      pendingNote = function () {
+        updDiary(n, function (dd) { if (val.trim()) dd.note = val; else delete dd.note; });
+        saved.textContent = 'Сохранено';
+        showClear();
+      };
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(flushNote, 500);
+    });
+    ta.addEventListener('blur', flushNote);
+    s4.appendChild(ta);
+    s4.appendChild(saved);
+    body.appendChild(s4);
+
+    var clr = el('button', 'linkbtn', 'Удалить запись за этот день');
+    clr.type = 'button'; clr.id = 'clearEntry';
+    clr.addEventListener('click', function () {
+      if (!confirm('Удалить запись о самочувствии за ' + dmy(n) + '? Отметки «принято» останутся.')) return;
+      flushNote();
+      sDel('tina-diary:' + iso(n));
+      refreshBehind();
+      renderSheet();
+    });
+    body.appendChild(clr);
+    function showClear() { clr.hidden = !hasContent(loadDiary(n)); }
+    showClear();
+  }
+
+  // ---------- отчёт ----------
+  function collectEntries() {
+    var list = [];
+    sKeys().forEach(function (k) {
+      var m = /^tina-diary:(\d{4})-(\d{2})-(\d{2})$/.exec(k);
+      if (!m) return;
+      var n = SCHED.dayNum(+m[1], +m[2], +m[3]);
+      if (n > todayN) return;
+      var d = jget(k, null);
+      if (!hasContent(d)) return;
+      list.push({ n: n, d: d, ph: CYCLE.infoN(n).key });
+    });
+    list.sort(function (a, b) { return a.n - b.n; });
+    return list;
+  }
+  function avgOf(list, k) {
+    var s = 0, c = 0;
+    list.forEach(function (e) { var v = e.d[k]; if (isScale(v)) { s += v; c++; } });
+    return { s: s, c: c, v: c ? avg10(s, c) : null };
+  }
+  function periodInfo(all) {
+    if (period === 'all') {
+      var st = all.length ? all[0].n : todayN;
+      return { start: st, days: todayN - st + 1, label: 'за весь период', short: 'весь период' };
+    }
+    var P = +period;
+    return { start: todayN - P + 1, days: P, label: 'за ' + P + ' ' + plural(P, 'день', 'дня', 'дней'), short: P + ' ' + plural(P, 'день', 'дня', 'дней') };
+  }
+  function symCounts(ents) {
+    var extra = [];
+    ents.forEach(function (e) { (e.d.sym || []).forEach(function (id) { if (extra.indexOf(id) < 0) extra.push(id); }); });
+    var ids = allSymIds(extra);
+    var rows = ids.map(function (id, i) {
+      var byPh = {}, c = 0;
+      ents.forEach(function (e) { if (Array.isArray(e.d.sym) && e.d.sym.indexOf(id) >= 0) { c++; byPh[e.ph] = (byPh[e.ph] || 0) + 1; } });
+      return { id: id, c: c, byPh: byPh, i: i };
+    }).filter(function (r) { return r.c > 0; });
+    rows.sort(function (a, b) { return b.c - a.c || a.i - b.i; });
+    return rows;
+  }
+  var PH_IN = { ep: 'в дни Эстрожель + Прогестан', e: 'в дни только Эстрожеля', 'break': 'в дни перерыва', before: 'до начала схемы' };
+  var PH_TXT_ORDER = ['ep', 'e', 'break', 'before'];
+  function descLines(ents, P) {
+    var out = [];
+    // 1) сравнение этапов по шкале с наибольшей разницей средних
+    var best = null;
+    SCALES.forEach(function (sc) {
+      var arr = [];
+      PH_TXT_ORDER.forEach(function (k) {
+        var a = avgOf(ents.filter(function (e) { return e.ph === k; }), sc.k);
+        if (a.c) arr.push({ k: k, a: a });
+      });
+      if (arr.length < 2) return;
+      var vs = arr.map(function (x) { return Math.round(x.a.v * 10); });
+      var spread = Math.max.apply(null, vs) - Math.min.apply(null, vs);
+      if (!best || spread > best.spread) best = { sc: sc, arr: arr, spread: spread };
+    });
+    if (best) {
+      var a0 = best.arr[0];
+      var t = cap1(PH_IN[a0.k]) + ' ' + best.sc.low + ' в среднем ' + fmt(a0.a.v) + ' (' + a0.a.c + ' ' + plural(a0.a.c, 'день', 'дня', 'дней') + ')';
+      best.arr.slice(1).forEach(function (x) {
+        t += ', ' + PH_IN[x.k] + ' — ' + fmt(x.a.v) + ' (' + x.a.c + ' ' + plural(x.a.c, 'день', 'дня', 'дней') + ')';
+      });
+      out.push(['phase', t + '.']);
+    }
+    // 2) частые симптомы
+    var rows = symCounts(ents).slice(0, 3), N = ents.length;
+    if (rows.length) {
+      var s = 'Чаще всего отмечали: ' + symLow(rows[0].id) + ' — ' + rows[0].c + ' из ' + N + ' ' + plural(N, 'дня', 'дней', 'дней') + ' с записями';
+      rows.slice(1).forEach(function (r) { s += ', ' + symLow(r.id) + ' — ' + r.c; });
+      out.push(['sym', s + '.']);
+    } else {
+      out.push(['sym', 'Симптомы за этот период не отмечены.']);
+    }
+    // 3) последние 7 дней против предыдущих 7 — или число записей
+    var w1 = avgOf(ents.filter(function (e) { return e.n >= todayN - 6; }), 'well');
+    var w2 = avgOf(ents.filter(function (e) { return e.n >= todayN - 13 && e.n <= todayN - 7; }), 'well');
+    if (P.days >= 14 && w1.c >= 2 && w2.c >= 2) {
+      out.push(['week', 'Последние 7 дней самочувствие в среднем ' + fmt(w1.v) + ' (' + w1.c + ' ' + plural(w1.c, 'запись', 'записи', 'записей') +
+        '), предыдущие 7 дней — ' + fmt(w2.v) + ' (' + w2.c + ' ' + plural(w2.c, 'запись', 'записи', 'записей') + ').']);
+    } else {
+      out.push(['count', 'Записей за период: ' + N + ' из ' + P.days + ' ' + plural(P.days, 'дня', 'дней', 'дней') + '.']);
+    }
+    return out;
+  }
+
+  function renderReport() {
+    var root = document.getElementById('report');
+    root.innerHTML = '';
+    var all = collectEntries();
+    if (all.length < MIN_ENTRIES) {
+      var ec = el('section', 'card empty');
+      ec.id = 'reportEmpty';
+      var ic = el('div', 'big');
+      ic.innerHTML = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#C4624A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 19.5h17"/><path d="M4.5 15l4.5-5 4 3.5 6.5-7.5"/><circle cx="9" cy="10" r="1.3" fill="#C4624A"/><circle cx="13" cy="13.5" r="1.3" fill="#C4624A"/></svg>';
+      ec.appendChild(ic);
+      ec.appendChild(el('h2', null, 'Здесь будет ваш отчёт'));
+      ec.appendChild(el('p', null, 'Записывайте каждый день самочувствие, настроение, энергию, сон и симптомы. Когда записей будет хотя бы ' + MIN_ENTRIES +
+        ', здесь появятся графики, частые симптомы и сравнение по этапам схемы. Сейчас записей: ' + all.length + '.'));
+      var eb = el('button', 'btn', 'Как я сегодня?'); eb.type = 'button';
+      eb.addEventListener('click', function () { openSheet(todayN); });
+      ec.appendChild(eb);
+      root.appendChild(ec);
+      return;
+    }
+    // переключатель периода — над всем отчётом
+    var seg = el('div', 'seg');
+    seg.setAttribute('role', 'tablist');
+    [['14', '14 дней'], ['30', '30 дней'], ['all', 'Весь период']].forEach(function (p) {
+      var b = el('button', p[0] === period ? 'on' : '', p[1]);
+      b.type = 'button'; b.setAttribute('data-period', p[0]);
+      b.setAttribute('aria-selected', p[0] === period ? 'true' : 'false');
+      b.addEventListener('click', function () { period = p[0]; crossN = null; renderReport(); });
+      seg.appendChild(b);
+    });
+    root.appendChild(seg);
+
+    var P = periodInfo(all);
+    var ents = all.filter(function (e) { return e.n >= P.start; });
+    var avgs = {};
+    SCALES.forEach(function (sc) { avgs[sc.k] = avgOf(ents, sc.k); });
+    var todayE = null;
+    all.forEach(function (e) { if (e.n === todayN) todayE = e; });
+
+    // Итог дня
+    var c1 = el('section', 'card');
+    c1.id = 'sumCard';
+    c1.appendChild(el('h2', null, 'Итог дня'));
+    c1.appendChild(el('div', 'cap', dmy(todayN) + ' · среднее ' + P.label + ' (' + range(P.start, todayN) + ')'));
+    if (todayE) {
+      var tb = el('table', 'vs');
+      SCALES.forEach(function (sc) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, sc.name));
+        var tdv = el('td', 'num');
+        var v = todayE.d[sc.k];
+        var bb = el('b', null, isScale(v) ? FACES[v - 1] + ' ' + v : '—');
+        bb.setAttribute('data-today', sc.k);
+        tdv.appendChild(bb);
+        tr.appendChild(tdv);
+        var tda = el('td', 'num');
+        var sp = el('span', null, avgs[sc.k].c ? 'среднее ' + fmt(avgs[sc.k].v) : 'среднее —');
+        sp.setAttribute('data-avg', sc.k);
+        tda.appendChild(sp);
+        tr.appendChild(tda);
+        tb.appendChild(tr);
+      });
+      c1.appendChild(tb);
+    } else {
+      c1.appendChild(el('p', null, 'Сегодня записи ещё нет.'));
+      var hb = el('button', 'btn small', 'Как я сегодня?'); hb.type = 'button';
+      hb.addEventListener('click', function () { openSheet(todayN); });
+      c1.appendChild(hb);
+    }
+    var ld = el('div', 'lines');
+    ld.id = 'sumLines';
+    if (ents.length) {
+      descLines(ents, P).forEach(function (l) { var p = el('p', null, l[1]); p.setAttribute('data-line', l[0]); ld.appendChild(p); });
+    } else {
+      ld.appendChild(el('p', null, 'За этот период записей нет.'));
+    }
+    c1.appendChild(ld);
+    c1.appendChild(el('div', 'disc', 'Это ваши записи, не диагноз. Обсуждайте изменения с врачом.'));
+    root.appendChild(c1);
+    if (!ents.length) return;
+
+    // графики
+    var D0 = Math.min(P.start, todayN - 13), D1 = todayN;
+    var c2 = el('section', 'card');
+    c2.id = 'chartsCard';
+    c2.appendChild(el('h2', null, 'Как менялось'));
+    c2.appendChild(el('div', 'cap', range(D0, D1) + ' · шкала от 1 (плохо) до 5 (отлично), пунктир — среднее'));
+    var ro = el('div', 'readout'); ro.id = 'readout';
+    c2.appendChild(ro);
+    var charts = [];
+    root.appendChild(c2);
+    SCALES.forEach(function (sc, i) {
+      var box = el('div', 'mchart');
+      var t = el('div', 't', sc.name);
+      t.appendChild(el('span', null, avgs[sc.k].c ? 'среднее ' + fmt(avgs[sc.k].v) : 'нет данных'));
+      box.appendChild(t);
+      c2.appendChild(box);
+      charts.push(drawChart(box, sc, ents, D0, D1, i === SCALES.length - 1, avgs[sc.k].c ? avgs[sc.k].v : null));
+    });
+    var bands = el('div', 'bands');
+    var present = {};
+    for (var n = D0; n <= D1; n++) present[CYCLE.infoN(n).key] = true;
+    PHASE_ORDER.forEach(function (k) {
+      if (!present[k] || k === 'before') return;
+      var s = el('span'); var i = el('i');
+      i.style.background = PHASE_FILL[k];
+      if (k === 'break') i.style.border = '1.5px dashed var(--break-line)';
+      s.appendChild(i); s.appendChild(document.createTextNode(NAME[k]));
+      bands.appendChild(s);
+    });
+    if (bands.childNodes.length) c2.appendChild(bands);
+    function setCross(n) {
+      crossN = n;
+      charts.forEach(function (ch) { ch.cross(n); });
+      ro.innerHTML = '';
+      if (n === null) { ro.appendChild(el('div', null, 'Нажмите на график, чтобы увидеть значения за день.')); return; }
+      var e = null; ents.forEach(function (x) { if (x.n === n) e = x; });
+      var hd = el('div', 'rd', dm(n) + ' · ' + NAME[CYCLE.infoN(n).key]);
+      ro.appendChild(hd);
+      var vals = el('div', 'vals');
+      if (!e) vals.appendChild(el('span', null, 'записи нет'));
+      else SCALES.forEach(function (sc) {
+        var s = el('span');
+        s.appendChild(el('b', null, isScale(e.d[sc.k]) ? String(e.d[sc.k]) : '—'));
+        s.appendChild(document.createTextNode(' ' + sc.low));
+        vals.appendChild(s);
+      });
+      ro.appendChild(vals);
+    }
+    charts.forEach(function (ch) { ch.onPick = setCross; });
+    setCross(crossN !== null && crossN >= D0 && crossN <= D1 ? crossN : null);
+
+    // симптомы
+    var c3 = el('section', 'card');
+    c3.id = 'symCard';
+    c3.appendChild(el('h2', null, 'Симптомы'));
+    var rows = symCounts(ents);
+    var phPresent = PHASE_ORDER.filter(function (k) { return ents.some(function (e) { return e.ph === k; }); });
+    c3.appendChild(el('div', 'cap', 'Сколько дней отмечен симптом, из ' + ents.length + ' ' + plural(ents.length, 'дня', 'дней', 'дней') + ' с записями ' + P.label));
+    if (!rows.length) c3.appendChild(el('p', 'note', 'За этот период симптомы не отмечены.'));
+    if (rows.length && phPresent.length >= 2) {
+      var lg = el('div', 'bands');
+      lg.appendChild(document.createTextNode('По этапам:'));
+      phPresent.forEach(function (k) {
+        var s = el('span'); var i = el('i');
+        i.style.background = PHASE_FILL[k];
+        if (k === 'break') i.style.border = '1.5px dashed var(--break-line)';
+        if (k === 'before') i.style.border = '1px solid var(--break-line)';
+        s.appendChild(i); s.appendChild(document.createTextNode(k === 'before' ? 'до схемы' : NAME[k]));
+        lg.appendChild(s);
+      });
+      lg.style.marginTop = '0';
+      c3.appendChild(lg);
+    }
+    rows.forEach(function (r) {
+      var w = el('div', 'sym');
+      w.setAttribute('data-sym', r.id); w.setAttribute('data-count', String(r.c));
+      w.appendChild(el('div', 'nm', symLabel(r.id)));
+      var track = el('div'); track.style.cssText = 'display:flex;align-items:center;margin-top:4px;padding-right:34px';
+      var fill = el('div');
+      fill.style.cssText = 'height:12px;border-radius:0 4px 4px 0;background:var(--accent);min-width:3px;width:' + (100 * r.c / ents.length).toFixed(2) + '%';
+      var num = el('b', null, String(r.c)); num.style.cssText = 'font-size:15px;margin-left:6px;width:28px;margin-right:-34px;flex:none';
+      track.appendChild(fill); track.appendChild(num);
+      w.appendChild(track);
+      if (phPresent.length >= 2) {
+        var sp = el('div', 'split');
+        phPresent.forEach(function (k) {
+          var s = el('span'); var i = el('i');
+          i.style.background = PHASE_FILL[k];
+          i.style.border = k === 'break' ? '1px dashed var(--break-line)' : (k === 'before' ? '1px solid var(--line)' : '0');
+          s.appendChild(i);
+          s.appendChild(document.createTextNode(String(r.byPh[k] || 0)));
+          s.setAttribute('aria-label', (k === 'before' ? 'до схемы' : NAME[k]) + ': ' + (r.byPh[k] || 0));
+          s.setAttribute('data-ph', k);
+          sp.appendChild(s);
+        });
+        w.appendChild(sp);
+      }
+      c3.appendChild(w);
+    });
+    root.appendChild(c3);
+
+    // по этапам
+    var c4 = el('section', 'card');
+    c4.id = 'phaseCard';
+    c4.appendChild(el('h2', null, 'По этапам'));
+    c4.appendChild(el('div', 'cap', 'Среднее по шкале 1–5 ' + P.label + '; под названием — сколько дней с записями'));
+    var t4 = el('table', 'ph');
+    var hr = el('tr'); hr.appendChild(el('th', null, 'Этап'));
+    SCALES.forEach(function (sc) { hr.appendChild(el('th', null, sc.abbr)); });
+    t4.appendChild(hr);
+    phPresent.forEach(function (k) {
+      var list = ents.filter(function (e) { return e.ph === k; });
+      var tr = el('tr'); tr.setAttribute('data-ph', k);
+      var td0 = el('td');
+      var sw = el('span', 'sw'); sw.style.background = PHASE_FILL[k];
+      if (k === 'break') sw.style.border = '1px dashed var(--break-line)';
+      if (k === 'before') sw.style.border = '1px solid var(--line)';
+      td0.appendChild(sw);
+      td0.appendChild(document.createTextNode(k === 'before' ? 'До схемы' : NAME[k]));
+      var nn = el('span', 'n', list.length + ' ' + plural(list.length, 'день', 'дня', 'дней'));
+      nn.setAttribute('data-n', String(list.length));
+      td0.appendChild(nn);
+      tr.appendChild(td0);
+      SCALES.forEach(function (sc) {
+        var a = avgOf(list, sc.k);
+        var td = el('td', null, a.c ? fmt(a.v) : '—');
+        td.setAttribute('data-sc', sc.k);
+        tr.appendChild(td);
+      });
+      t4.appendChild(tr);
+    });
+    c4.appendChild(t4);
+    root.appendChild(c4);
+
+    var shb = el('button', 'btn', 'Поделиться отчётом');
+    shb.type = 'button'; shb.id = 'shareBtn'; shb.style.marginBottom = '16px';
+    shb.addEventListener('click', function () { shareReport(ents, P, avgs, rows, phPresent); });
+    root.appendChild(shb);
+
+    // таблица записей
+    var c5 = el('section', 'card');
+    var det = el('details');
+    det.appendChild(el('summary', null, 'Все записи таблицей'));
+    var t5 = el('table', 'tbl');
+    var h5 = el('tr'); h5.appendChild(el('th', null, 'Дата'));
+    SCALES.forEach(function (sc) { h5.appendChild(el('th', null, sc.abbr)); });
+    h5.appendChild(el('th', null, 'Симпт.'));
+    t5.appendChild(h5);
+    ents.slice().reverse().forEach(function (e) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, dshort(e.n)));
+      SCALES.forEach(function (sc) { tr.appendChild(el('td', null, isScale(e.d[sc.k]) ? String(e.d[sc.k]) : '—')); });
+      tr.appendChild(el('td', null, String(Array.isArray(e.d.sym) ? e.d.sym.length : 0)));
+      t5.appendChild(tr);
+    });
+    det.appendChild(t5);
+    c5.appendChild(det);
+    root.appendChild(c5);
+  }
+
+  function drawChart(box, sc, ents, D0, D1, showAxis, avg) {
+    var W = Math.max(240, Math.floor(box.clientWidth || 300));
+    var padL = 18, padR = 6, top = 8, plotH = 72, bottom = showAxis ? 22 : 6;
+    var H = top + plotH + bottom;
+    var days = D1 - D0 + 1, step = (W - padL - padR) / days;
+    function X(n) { return padL + (n - D0 + 0.5) * step; }
+    function Y(v) { return top + (5 - v) / 4 * plotH; }
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': sc.name + ': график по дням' });
+    svg.setAttribute('data-scale', sc.k);
+    // фоновые полосы этапов
+    var runK = null, runS = D0;
+    for (var n = D0; n <= D1 + 1; n++) {
+      var k = n <= D1 ? CYCLE.infoN(n).key : null;
+      if (k !== runK) {
+        if (runK && runK !== 'before') svg.appendChild(sv('rect', { x: (padL + (runS - D0) * step).toFixed(2), y: top - 5, width: ((n - runS) * step).toFixed(2), height: plotH + 10, fill: PHASE_FILL[runK] }));
+        runK = k; runS = n;
+      }
+    }
+    for (var v = 1; v <= 5; v++) {
+      svg.appendChild(sv('line', { x1: padL, x2: W - padR, y1: Y(v), y2: Y(v), stroke: '#E2D5C8', 'stroke-width': 1 }));
+      if (v % 2 === 1) {
+        var tx = sv('text', { x: padL - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#8A7B73' });
+        tx.textContent = String(v); svg.appendChild(tx);
+      }
+    }
+    if (avg !== null) svg.appendChild(sv('line', { x1: padL, x2: W - padR, y1: Y(avg).toFixed(2), y2: Y(avg).toFixed(2), stroke: '#8A7B73', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
+    var xh = sv('line', { x1: 0, x2: 0, y1: top - 5, y2: top + plotH + 5, stroke: '#3A2E2A', 'stroke-width': 1, visibility: 'hidden' });
+    svg.appendChild(xh);
+    var val = {}, pts = [];
+    ents.forEach(function (e) { if (e.n >= D0 && e.n <= D1 && isScale(e.d[sc.k])) { val[e.n] = e.d[sc.k]; pts.push(iso(e.n) + ':' + e.d[sc.k]); } });
+    svg.setAttribute('data-pts', pts.join(','));
+    // линия только между соседними днями с записями — пропуски остаются пропусками
+    var d = '';
+    for (n = D0; n <= D1; n++) {
+      if (val[n] === undefined) continue;
+      var cmd = (val[n - 1] !== undefined && n > D0) ? 'L' : 'M';
+      d += cmd + X(n).toFixed(2) + ' ' + Y(val[n]).toFixed(2);
+    }
+    if (d) svg.appendChild(sv('path', { d: d, fill: 'none', stroke: 'var(--chart-line)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    var r = step >= 16 ? 4 : (step >= 9 ? 3 : 2.5);
+    for (n = D0; n <= D1; n++) {
+      if (val[n] === undefined) continue;
+      var lonely = val[n - 1] === undefined && val[n + 1] === undefined;
+      if (step < 9 && !lonely && n !== D1) continue;
+      svg.appendChild(sv('circle', { cx: X(n).toFixed(2), cy: Y(val[n]).toFixed(2), r: r, fill: 'var(--chart-line)', stroke: '#FFFFFF', 'stroke-width': step >= 16 ? 2 : 1.5 }));
+    }
+    if (showAxis) {
+      var labs = [[D0, 'start', padL]];
+      if (days >= 10) labs.push([D0 + Math.floor((days - 1) / 2), 'middle', null]);
+      labs.push([D1, 'end', W - padR]);
+      labs.forEach(function (l) {
+        var t = sv('text', { x: l[2] !== null ? l[2] : X(l[0]).toFixed(2), y: top + plotH + 19, 'text-anchor': l[1], 'font-size': 11.5, fill: '#8A7B73' });
+        t.textContent = dshort(l[0]); svg.appendChild(t);
+      });
+    }
+    box.appendChild(svg);
+    var api = {
+      onPick: null,
+      cross: function (n) {
+        if (n === null) { xh.setAttribute('visibility', 'hidden'); return; }
+        xh.setAttribute('x1', X(n).toFixed(2)); xh.setAttribute('x2', X(n).toFixed(2)); xh.setAttribute('visibility', 'visible');
+      }
+    };
+    svg.addEventListener('click', function (ev) {
+      var rc = svg.getBoundingClientRect();
+      var x = (ev.clientX - rc.left) * (W / rc.width);
+      var n = D0 + Math.floor((x - padL) / step);
+      if (n < D0) n = D0; if (n > D1) n = D1;
+      if (api.onPick) api.onPick(n === crossN ? null : n);
+    });
+    return api;
+  }
+
+  function shareReport(ents, P, avgs, rows, phPresent) {
+    var L = [];
+    L.push('Самочувствие — отчёт ' + P.label + ' (' + range(P.start, todayN) + ' ' + ymd(todayN).y + ')');
+    L.push('Дней с записями: ' + ents.length);
+    L.push('Среднее (1–5): ' + SCALES.map(function (sc) { return sc.low + ' ' + (avgs[sc.k].c ? fmt(avgs[sc.k].v) : '—'); }).join(' · '));
+    if (rows.length) L.push('Чаще всего: ' + rows.slice(0, 3).map(function (r) { return symLow(r.id) + ' — ' + r.c + ' ' + plural(r.c, 'день', 'дня', 'дней'); }).join(', '));
+    phPresent.forEach(function (k) {
+      var list = ents.filter(function (e) { return e.ph === k; });
+      L.push((k === 'before' ? 'До схемы' : NAME[k]) + ' (' + list.length + ' ' + plural(list.length, 'день', 'дня', 'дней') + '): ' +
+        SCALES.map(function (sc) { var a = avgOf(list, sc.k); return sc.low + ' ' + (a.c ? fmt(a.v) : '—'); }).join(', '));
+    });
+    L.push('Это личные записи, не диагноз.');
+    var text = L.join('\n');
+    function copy() {
+      var done = function () { toast('Отчёт скопирован'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else fallback();
+      function fallback() {
+        var ta = el('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { toast('Не удалось скопировать'); }
+        ta.remove();
+      }
+    }
+    if (navigator.share) {
+      navigator.share({ title: 'Отчёт о самочувствии', text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); });
+    } else copy();
+  }
+
+  // ---------- копия данных ----------
+  var KEY_RE = /^tina-(taken|diary):\d{4}-\d{2}-\d{2}$/;
+  var LIST_KEYS = ['tina-custom-symptoms', 'tina-cycle-anchors'];
+  function backupMsg(t) { document.getElementById('backupMsg').textContent = t; }
+  function exportData() {
+    var data = {};
+    sKeys().forEach(function (k) { if (KEY_RE.test(k) || LIST_KEYS.indexOf(k) >= 0) { var v = sGet(k); if (v != null) data[k] = v; } });
+    var txt = JSON.stringify({ app: 'tina-hormones', v: 1, exported: new Date().toISOString(), data: data }, null, 1);
+    var name = 'tina-kopiya-' + iso(todayN) + '.json';
+    var blob = new Blob([txt], { type: 'application/json' });
+    function download() {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      backupMsg('Файл копии: ' + name);
+    }
+    try {
+      var file = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Копия данных' }).then(function () { backupMsg('Копия сохранена: ' + name); },
+          function (e) { if (!e || e.name !== 'AbortError') download(); });
+        return;
+      }
+    } catch (e) {}
+    download();
+  }
+  function importText(txt) {
+    var o;
+    try { o = JSON.parse(txt); } catch (e) { backupMsg('Это не файл копии: не удалось прочитать.'); return; }
+    if (!o || o.app !== 'tina-hormones' || !o.data || typeof o.data !== 'object') { backupMsg('Это не файл копии этого приложения.'); return; }
+    var ok = {}, nd = 0, nt = 0, bad = 0;
+    Object.keys(o.data).forEach(function (k) {
+      var v = o.data[k];
+      if ((!KEY_RE.test(k) && LIST_KEYS.indexOf(k) < 0) || typeof v !== 'string') { bad++; return; }
+      try { var p = JSON.parse(v); if (!p || typeof p !== 'object') { bad++; return; } } catch (e) { bad++; return; }
+      ok[k] = v;
+      if (k.indexOf('tina-diary:') === 0) nd++; else if (k.indexOf('tina-taken:') === 0) nt++;
+    });
+    var when = typeof o.exported === 'string' ? o.exported.slice(0, 10) : '';
+    var msg = 'Восстановить из копии' + (when ? ' от ' + when : '') + '?\nЗаписей о самочувствии: ' + nd + ', дней с отметками «принято»: ' + nt +
+      '.\nДни, которые есть в копии, будут заменены, остальные останутся.';
+    if (!confirm(msg)) return;
+    Object.keys(ok).forEach(function (k) {
+      if (k === 'tina-custom-symptoms') {
+        var list = customList(), inc = [];
+        try { inc = JSON.parse(ok[k]).list || []; } catch (e) {}
+        inc.forEach(function (l) { if (typeof l === 'string' && l && list.indexOf(l) < 0) list.push(l); });
+        sSet(k, JSON.stringify({ v: 1, list: list }));
+      } else if (k === 'tina-cycle-anchors') {
+        var inc2 = [];
+        try { inc2 = JSON.parse(ok[k]).list || []; } catch (e) {}
+        saveAnchors(anchorList().concat(inc2.filter(function (s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); })));
+      } else sSet(k, ok[k]);
+    });
+    syncAnchors();
+    backupMsg('Восстановлено: записей о самочувствии — ' + nd + ', дней с отметками — ' + nt + (bad ? '; пропущено непонятных строк: ' + bad : '') + '.');
+    renderAll();
+  }
+
+  // ---------- вкладки ----------
+  function showTab(name) {
+    if (['today', 'calendar', 'report'].indexOf(name) < 0) name = 'today';
+    tab = name;
+    ['today', 'calendar', 'report'].forEach(function (t) { document.getElementById('view-' + t).hidden = t !== name; });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', name === 'today' ? location.pathname + location.search : '#' + name); } catch (e) {}
+    if (name === 'report') renderReport();
+    window.scrollTo(0, 0);
   }
 
   function renderAll() {
-    renderHeader(); renderToday(); renderCalendar(); renderDetail(); renderUpcoming();
+    renderHeader(); renderToday(); renderCalendar(); renderUpcoming();
+    if (tab === 'report') renderReport();
+    if (sheetN !== null) renderSheet();
   }
 
   function reset() {
+    syncAnchors();
     todayN = computeToday();
     var t = ymd(todayN);
     viewY = t.y; viewM = t.m; selN = todayN;
@@ -406,12 +1606,31 @@ var SCHED = (function () {
   document.getElementById('nextM').addEventListener('click', function () {
     viewM++; if (viewM > 12) { viewM = 1; viewY++; } renderCalendar();
   });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+  });
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
+  document.getElementById('scrim').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetN !== null) closeSheet(); });
+  document.getElementById('exportBtn').addEventListener('click', exportData);
+  document.getElementById('importBtn').addEventListener('click', function () { document.getElementById('importFile').click(); });
+  document.getElementById('importFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { importText(String(rd.result)); e.target.value = ''; };
+    rd.readAsText(f);
+  });
+  window.addEventListener('hashchange', function () { showTab((location.hash || '').replace('#', '')); });
+  var rsT;
+  window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { if (tab === 'report') renderReport(); }, 200); });
   // Если приложение открыто с экрана «Домой» и вернулись на следующий день — обновить «сегодня».
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && computeToday() !== todayN) reset();
   });
 
   reset();
+  showTab((location.hash || '').replace('#', ''));
 })();
 </script>
 </body>
